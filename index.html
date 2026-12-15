@@ -87,6 +87,40 @@
   </div>
 
   <script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const client = createClient(
+    "https://jkyjuwqpfcxbpwrsktii.supabase.co",
+    "sb_publishable_1nCcJXlQRAkhXV-gz1p8Qg_vcPDYFH4"
+  );
+
+  const DASHBOARD_URL =
+    "https://real-trigger.github.io/eclipse-3/dashboard/index.html";
+
+  // If already signed in, go straight to the dashboard file.
+  const { data: { session }, error: sessionError } =
+    await client.auth.getSession();
+
+  if (session) {
+    window.location.replace(DASHBOARD_URL);
+  } else if (sessionError) {
+    document.getElementById("error").textContent = sessionError.message;
+  }
+
+  // Your button's existing onclick="githubSignIn()" calls this function.
+  window.githubSignIn = async () => {
+    const { error } = await client.auth.signInWithOAuth({
+      provider: "github",
+      options: {
+        redirectTo: DASHBOARD_URL
+      }
+    });
+
+    if (error) {
+      document.getElementById("error").textContent = error.message;
+    }
+  };
+</script>
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
     const client = createClient(
